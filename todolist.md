@@ -144,12 +144,6 @@ This document outlines the implementation tasks for the Digital Wallet Challenge
 - Add different limits for authenticated/unauthenticated users
 - Rate limit error handling and headers
 
-### **TASK-25: Implement async transaction processing with Spring @Async**
-- Make large transaction processing asynchronous
-- Add transaction status polling endpoints
-- Implement notification system for completed transactions
-- Configure async thread pool
-
 ### **TASK-29: Add distributed locking for concurrent transaction safety**
 - Implement Redis-based distributed locks
 - Protect critical sections in balance updates

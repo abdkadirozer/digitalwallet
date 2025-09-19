@@ -7,6 +7,7 @@ import org.example.digitalwallet.dto.*;
 import org.example.digitalwallet.service.TransactionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,6 +21,7 @@ public class TransactionController {
     private final TransactionService transactionService;
 
     @PostMapping("/deposit")
+    @PreAuthorize("@authorizationService.canAccessWallet(#request.walletId)")
     public ResponseEntity<ApiResponse<TransactionResponse>> deposit(@Valid @RequestBody DepositRequest request) {
         log.info("Processing deposit request for wallet: {}", request.getWalletId());
 
@@ -41,6 +43,7 @@ public class TransactionController {
     }
 
     @PostMapping("/withdraw")
+    @PreAuthorize("@authorizationService.canAccessWallet(#request.walletId) and @authorizationService.canAccessCustomerData(#customerId)")
     public ResponseEntity<ApiResponse<TransactionResponse>> withdraw(
             @Valid @RequestBody WithdrawRequest request,
             @RequestHeader("X-Customer-Id") Long customerId) {
@@ -65,6 +68,7 @@ public class TransactionController {
     }
 
     @GetMapping("/wallet/{walletId}/customer/{customerId}")
+    @PreAuthorize("@authorizationService.canAccessWallet(#walletId) and @authorizationService.canAccessCustomerData(#customerId)")
     public ResponseEntity<ApiResponse<ListTransactionsResponse>> getTransactionsForWallet(
             @PathVariable Long walletId,
             @PathVariable Long customerId,
@@ -93,6 +97,7 @@ public class TransactionController {
     }
 
     @PutMapping("/{transactionId}/approve")
+    @PreAuthorize("@authorizationService.isEmployee()")
     public ResponseEntity<ApiResponse<TransactionResponse>> approveOrDenyTransaction(
             @PathVariable Long transactionId,
             @Valid @RequestBody ApproveTransactionRequest request) {
@@ -127,6 +132,7 @@ public class TransactionController {
     }
 
     @GetMapping("/pending")
+    @PreAuthorize("@authorizationService.isEmployee()")
     public ResponseEntity<ApiResponse<List<TransactionResponse>>> getPendingTransactions() {
         log.info("Getting all pending transactions");
 
@@ -145,6 +151,7 @@ public class TransactionController {
     }
 
     @GetMapping("/{transactionId}")
+    @PreAuthorize("@authorizationService.isEmployee()")
     public ResponseEntity<ApiResponse<TransactionResponse>> getTransaction(@PathVariable Long transactionId) {
         log.info("Getting transaction by ID: {}", transactionId);
 

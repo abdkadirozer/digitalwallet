@@ -8,6 +8,7 @@ import org.example.digitalwallet.enums.Currency;
 import org.example.digitalwallet.service.WalletService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -21,6 +22,7 @@ public class WalletController {
     private final WalletService walletService;
 
     @PostMapping
+    @PreAuthorize("@authorizationService.canAccessCustomerData(#request.customerId)")
     public ResponseEntity<ApiResponse<WalletResponse>> createWallet(@Valid @RequestBody CreateWalletRequest request) {
         log.info("Creating wallet request for customer: {}", request.getCustomerId());
 
@@ -43,6 +45,7 @@ public class WalletController {
     }
 
     @GetMapping("/customer/{customerId}")
+    @PreAuthorize("@authorizationService.canAccessCustomerData(#customerId)")
     public ResponseEntity<ApiResponse<ListWalletsResponse>> getWalletsForCustomer(
             @PathVariable Long customerId,
             @RequestParam(required = false) Currency currency,
@@ -68,6 +71,7 @@ public class WalletController {
     }
 
     @GetMapping("/{walletId}/customer/{customerId}")
+    @PreAuthorize("@authorizationService.canAccessCustomerData(#customerId)")
     public ResponseEntity<ApiResponse<WalletResponse>> getWallet(
             @PathVariable Long walletId,
             @PathVariable Long customerId) {
@@ -94,6 +98,7 @@ public class WalletController {
     }
 
     @PutMapping("/{walletId}/customer/{customerId}/settings")
+    @PreAuthorize("@authorizationService.canAccessCustomerData(#customerId)")
     public ResponseEntity<ApiResponse<WalletResponse>> updateWalletSettings(
             @PathVariable Long walletId,
             @PathVariable Long customerId,
