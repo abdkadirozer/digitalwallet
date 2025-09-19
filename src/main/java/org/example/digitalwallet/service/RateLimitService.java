@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.digitalwallet.config.RateLimitProperties;
 import org.example.digitalwallet.enums.Role;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -11,9 +12,10 @@ import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 
 @Service
+@ConditionalOnProperty(name = "app.redis.enabled", havingValue = "true")
 @RequiredArgsConstructor
 @Slf4j
-public class RateLimitService {
+public class RateLimitService implements RateLimitingService {
 
     private final RedisTemplate<String, String> redisTemplate;
 
@@ -56,7 +58,7 @@ public class RateLimitService {
             return true;
 
         } catch (Exception e) {
-            log.error("Error checking rate limit for client: {}, endpoint: {}", clientId, endpoint, e);
+            log.warn("Redis error in rate limiting for client: {}, endpoint: {} - failing open", clientId, endpoint);
             // Fail open - allow request if Redis is unavailable
             return true;
         }
@@ -75,7 +77,7 @@ public class RateLimitService {
             var currentCount = current != null ? Integer.parseInt(current) : 0;
             return Math.max(0, limit - currentCount);
         } catch (Exception e) {
-            log.error("Error getting remaining requests for client: {}, endpoint: {}", clientId, endpoint, e);
+            log.warn("Redis error getting remaining requests for client: {}, endpoint: {} - returning limit", clientId, endpoint);
             return limit;
         }
     }
@@ -87,7 +89,7 @@ public class RateLimitService {
             var ttl = redisTemplate.getExpire(key, TimeUnit.SECONDS);
             return ttl > 0 ? ttl : 0;
         } catch (Exception e) {
-            log.error("Error getting reset time for client: {}, endpoint: {}", clientId, endpoint, e);
+            log.warn("Redis error getting reset time for client: {}, endpoint: {} - returning default", clientId, endpoint);
             return 60; // Default 1 minute
         }
     }

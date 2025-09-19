@@ -1,8 +1,10 @@
 package org.example.digitalwallet.config;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
@@ -30,7 +32,8 @@ public class CacheConfig {
     public static final String WALLET_BALANCE_CACHE = "wallet-balances";
 
     @Bean
-    public CacheManager cacheManager(RedisConnectionFactory connectionFactory) {
+    @ConditionalOnProperty(name = "app.redis.enabled", havingValue = "true")
+    public CacheManager redisCacheManager(RedisConnectionFactory connectionFactory) {
         log.info("Configuring Redis cache manager with custom TTL settings");
 
         RedisCacheConfiguration defaultConfig = RedisCacheConfiguration.defaultCacheConfig()
@@ -59,6 +62,18 @@ public class CacheConfig {
             .cacheDefaults(defaultConfig)
             .withInitialCacheConfigurations(cacheConfigurations)
             .build();
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "app.redis.enabled", havingValue = "false", matchIfMissing = true)
+    public CacheManager simpleCacheManager() {
+        log.info("Configuring simple in-memory cache manager (Redis disabled)");
+        return new ConcurrentMapCacheManager(
+            WALLET_CACHE,
+            CUSTOMER_CACHE,
+            TRANSACTION_CACHE,
+            WALLET_BALANCE_CACHE
+        );
     }
 
 }

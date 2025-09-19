@@ -6,6 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.example.digitalwallet.entity.IdempotencyKey;
 import org.example.digitalwallet.repository.IdempotencyKeyRepository;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
