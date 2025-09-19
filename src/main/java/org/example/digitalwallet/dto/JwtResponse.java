@@ -9,10 +9,15 @@ import org.example.digitalwallet.enums.Role;
 @NoArgsConstructor
 @AllArgsConstructor
 public class JwtResponse {
+
     private String token;
+
     private String type = "Bearer";
+
     private String username;
+
     private Role role;
+
     private Long customerId;
 
     public JwtResponse(String token, String username, Role role, Long customerId) {
@@ -21,4 +26,5 @@ public class JwtResponse {
         this.role = role;
         this.customerId = customerId;
     }
+
 }

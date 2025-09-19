@@ -26,25 +26,26 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
 
     @Query("SELECT t FROM Transaction t WHERE t.wallet.id = :walletId AND t.type = :type AND t.status = :status")
     List<Transaction> findByWalletIdAndTypeAndStatus(@Param("walletId") Long walletId,
-                                                    @Param("type") TransactionType type,
-                                                    @Param("status") TransactionStatus status);
+        @Param("type") TransactionType type,
+        @Param("status") TransactionStatus status);
 
     @Query("SELECT t FROM Transaction t WHERE t.wallet.customer.id = :customerId")
     List<Transaction> findByCustomerId(@Param("customerId") Long customerId);
 
     @Query("SELECT t FROM Transaction t WHERE t.wallet.customer.id = :customerId AND t.status = :status")
     List<Transaction> findByCustomerIdAndStatus(@Param("customerId") Long customerId,
-                                               @Param("status") TransactionStatus status);
+        @Param("status") TransactionStatus status);
 
     @Query("SELECT t FROM Transaction t WHERE t.status = :status")
     List<Transaction> findByStatus(@Param("status") TransactionStatus status);
 
     @Query("SELECT t FROM Transaction t WHERE t.createdAt BETWEEN :startDate AND :endDate")
     List<Transaction> findByCreatedAtBetween(@Param("startDate") LocalDateTime startDate,
-                                            @Param("endDate") LocalDateTime endDate);
+        @Param("endDate") LocalDateTime endDate);
 
     @Query("SELECT t FROM Transaction t WHERE t.wallet.id = :walletId AND t.createdAt BETWEEN :startDate AND :endDate")
     List<Transaction> findByWalletIdAndCreatedAtBetween(@Param("walletId") Long walletId,
-                                                       @Param("startDate") LocalDateTime startDate,
-                                                       @Param("endDate") LocalDateTime endDate);
+        @Param("startDate") LocalDateTime startDate,
+        @Param("endDate") LocalDateTime endDate);
+
 }

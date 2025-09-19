@@ -15,30 +15,37 @@ import java.util.List;
 public class ErrorResponse {
 
     private String error;
+
     private String message;
+
     private Integer status;
+
     private String path;
+
     private LocalDateTime timestamp;
+
     private List<String> validationErrors;
 
     public static ErrorResponse of(String error, String message, Integer status, String path) {
         return ErrorResponse.builder()
-                .error(error)
-                .message(message)
-                .status(status)
-                .path(path)
-                .timestamp(LocalDateTime.now())
-                .build();
+            .error(error)
+            .message(message)
+            .status(status)
+            .path(path)
+            .timestamp(LocalDateTime.now())
+            .build();
     }
 
-    public static ErrorResponse withValidationErrors(String error, String message, Integer status, String path, List<String> validationErrors) {
+    public static ErrorResponse withValidationErrors(String error, String message, Integer status, String path,
+        List<String> validationErrors) {
         return ErrorResponse.builder()
-                .error(error)
-                .message(message)
-                .status(status)
-                .path(path)
-                .timestamp(LocalDateTime.now())
-                .validationErrors(validationErrors)
-                .build();
+            .error(error)
+            .message(message)
+            .status(status)
+            .path(path)
+            .timestamp(LocalDateTime.now())
+            .validationErrors(validationErrors)
+            .build();
     }
+
 }

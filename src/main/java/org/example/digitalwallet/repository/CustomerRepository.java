@@ -17,4 +17,5 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
 
     @Query("SELECT c FROM Customer c WHERE UPPER(c.name) LIKE UPPER(CONCAT('%', :name, '%'))")
     Optional<Customer> findByNameContainingIgnoreCase(@Param("name") String name);
+
 }

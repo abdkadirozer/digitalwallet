@@ -18,13 +18,23 @@ import java.time.LocalDateTime;
 public class TransactionResponse {
 
     private Long id;
+
     private Long walletId;
+
     private String walletName;
+
     private BigDecimal amount;
+
     private TransactionType type;
+
     private OppositePartyType oppositePartyType;
+
     private String oppositeParty;
+
     private TransactionStatus status;
+
     private LocalDateTime createdAt;
+
     private LocalDateTime updatedAt;
+
 }

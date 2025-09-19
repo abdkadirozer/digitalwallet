@@ -16,9 +16,11 @@ import java.util.concurrent.TimeUnit;
 public class RateLimitService {
 
     private final RedisTemplate<String, String> redisTemplate;
+
     private final RateLimitProperties rateLimitProperties;
 
     private static final String RATE_LIMIT_KEY_PREFIX = "rate_limit:";
+
     private static final int WINDOW_SIZE_MINUTES = 1;
 
     public boolean isAllowed(String clientId, Role userRole, String endpoint) {
@@ -34,8 +36,10 @@ public class RateLimitService {
             var currentCount = current != null ? Integer.parseInt(current) : 0;
 
             if (currentCount >= limit) {
-                log.warn("Rate limit exceeded for client: {}, endpoint: {}, current: {}, limit: {}",
-                    clientId, endpoint, currentCount, limit);
+                log.warn(
+                    "Rate limit exceeded for client: {}, endpoint: {}, current: {}, limit: {}",
+                    clientId, endpoint, currentCount, limit
+                );
                 return false;
             }
 
@@ -45,8 +49,10 @@ public class RateLimitService {
                 redisTemplate.opsForValue().increment(key);
             }
 
-            log.debug("Rate limit check passed for client: {}, endpoint: {}, current: {}/{}",
-                clientId, endpoint, currentCount + 1, limit);
+            log.debug(
+                "Rate limit check passed for client: {}, endpoint: {}, current: {}/{}",
+                clientId, endpoint, currentCount + 1, limit
+            );
             return true;
 
         } catch (Exception e) {
@@ -104,4 +110,5 @@ public class RateLimitService {
     private long getCurrentMinute() {
         return System.currentTimeMillis() / (1000 * 60);
     }
+
 }

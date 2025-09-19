@@ -21,7 +21,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleIllegalArgument(
-            IllegalArgumentException ex, WebRequest request) {
+        IllegalArgumentException ex, WebRequest request) {
 
         log.warn("Invalid argument: {}", ex.getMessage());
 
@@ -37,7 +37,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<ErrorResponse> handleIllegalState(
-            IllegalStateException ex, WebRequest request) {
+        IllegalStateException ex, WebRequest request) {
 
         log.warn("Invalid state: {}", ex.getMessage());
 
@@ -53,7 +53,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidation(
-            MethodArgumentNotValidException ex, WebRequest request) {
+        MethodArgumentNotValidException ex, WebRequest request) {
 
         log.warn("Validation failed: {}", ex.getMessage());
 
@@ -75,7 +75,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(RateLimitExceededException.class)
     public ResponseEntity<ErrorResponse> handleRateLimit(
-            RateLimitExceededException ex, WebRequest request) {
+        RateLimitExceededException ex, WebRequest request) {
 
         log.warn("Rate limit exceeded: {}", ex.getMessage());
 
@@ -96,7 +96,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<ErrorResponse> handleRuntimeException(
-            RuntimeException ex, WebRequest request) {
+        RuntimeException ex, WebRequest request) {
 
         log.error("Runtime exception occurred", ex);
 
@@ -112,7 +112,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGeneral(
-            Exception ex, WebRequest request) {
+        Exception ex, WebRequest request) {
 
         log.error("Unexpected exception occurred", ex);
 
@@ -125,4 +125,5 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.internalServerError().body(errorResponse);
     }
+
 }

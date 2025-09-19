@@ -9,9 +9,14 @@ import org.example.digitalwallet.dto.WalletResponse;
 import org.example.digitalwallet.entity.Customer;
 import org.example.digitalwallet.entity.Wallet;
 import org.example.digitalwallet.enums.Currency;
+import org.example.digitalwallet.enums.TransactionType;
+import org.example.digitalwallet.event.BalanceChangedEvent;
+import org.example.digitalwallet.event.WalletCreatedEvent;
 import org.example.digitalwallet.repository.WalletRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +32,7 @@ public class WalletService {
 
     private final WalletRepository walletRepository;
     private final CustomerService customerService;
+    private final ApplicationEventPublisher eventPublisher;
 
     public Wallet createWallet(CreateWalletRequest request) {
         log.info("Creating wallet for customer ID: {}", request.getCustomerId());
@@ -48,6 +54,19 @@ public class WalletService {
 
         var savedWallet = walletRepository.save(wallet);
         log.info("Wallet created successfully with ID: {} for customer: {}", savedWallet.getId(), customer.getId());
+
+        // Publish wallet created event
+        var username = getCurrentUsername();
+        eventPublisher.publishEvent(new WalletCreatedEvent(
+                this,
+                savedWallet.getId(),
+                customer.getId(),
+                username,
+                savedWallet.getName(),
+                savedWallet.getCurrency(),
+                savedWallet.getActiveForShopping(),
+                savedWallet.getActiveForWithdraw()
+        ));
 
         return savedWallet;
     }
@@ -118,11 +137,20 @@ public class WalletService {
 
     @CacheEvict(value = {CacheConfig.WALLET_CACHE, CacheConfig.WALLET_BALANCE_CACHE}, key = "#walletId")
     public void updateBalance(Long walletId, BigDecimal balanceChange, BigDecimal usableBalanceChange) {
+        updateBalance(walletId, balanceChange, usableBalanceChange, null, "Balance update");
+    }
+
+    @CacheEvict(value = {CacheConfig.WALLET_CACHE, CacheConfig.WALLET_BALANCE_CACHE}, key = "#walletId")
+    public void updateBalance(Long walletId, BigDecimal balanceChange, BigDecimal usableBalanceChange,
+                             TransactionType cause, String reason) {
         log.info("Updating balance for wallet ID: {} - balance change: {}, usable balance change: {} (evicting cache)",
                 walletId, balanceChange, usableBalanceChange);
 
         var wallet = walletRepository.findById(walletId)
                 .orElseThrow(() -> new IllegalArgumentException("Wallet not found with ID: " + walletId));
+
+        var oldBalance = wallet.getBalance();
+        var oldUsableBalance = wallet.getUsableBalance();
 
         if (balanceChange != null) {
             wallet.setBalance(wallet.getBalance().add(balanceChange));
@@ -138,6 +166,21 @@ public class WalletService {
 
         walletRepository.save(wallet);
         log.info("Wallet balance updated successfully for ID: {}", walletId);
+
+        // Publish balance changed event
+        var username = getCurrentUsername();
+        eventPublisher.publishEvent(new BalanceChangedEvent(
+                this,
+                walletId,
+                wallet.getCustomer().getId(),
+                username,
+                oldBalance,
+                wallet.getBalance(),
+                oldUsableBalance,
+                wallet.getUsableBalance(),
+                cause,
+                reason
+        ));
     }
 
     @CacheEvict(value = CacheConfig.WALLET_CACHE, allEntries = true)
@@ -226,5 +269,13 @@ public class WalletService {
     @Transactional(readOnly = true)
     public boolean existsById(Long walletId) {
         return walletRepository.existsById(walletId);
+    }
+
+    private String getCurrentUsername() {
+        try {
+            return SecurityContextHolder.getContext().getAuthentication().getName();
+        } catch (Exception e) {
+            return "system";
+        }
     }
 }

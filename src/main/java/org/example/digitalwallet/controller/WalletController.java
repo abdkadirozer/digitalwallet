@@ -47,9 +47,9 @@ public class WalletController {
     @GetMapping("/customer/{customerId}")
     @PreAuthorize("@authorizationService.canAccessCustomerData(#customerId)")
     public ResponseEntity<ApiResponse<ListWalletsResponse>> getWalletsForCustomer(
-            @PathVariable Long customerId,
-            @RequestParam(required = false) Currency currency,
-            @RequestParam(required = false) BigDecimal minBalance) {
+        @PathVariable Long customerId,
+        @RequestParam(required = false) Currency currency,
+        @RequestParam(required = false) BigDecimal minBalance) {
 
         log.info("Getting wallets for customer: {}", customerId);
 
@@ -61,11 +61,13 @@ public class WalletController {
 
         } catch (IllegalArgumentException e) {
             log.warn("Get wallets failed: {}", e.getMessage());
-            var errorResponse = ApiResponse.<ListWalletsResponse>error(e.getMessage(), "/api/wallets/customer/" + customerId);
+            var errorResponse =
+                ApiResponse.<ListWalletsResponse>error(e.getMessage(), "/api/wallets/customer/" + customerId);
             return ResponseEntity.badRequest().body(errorResponse);
         } catch (Exception e) {
             log.error("Unexpected error retrieving wallets", e);
-            var errorResponse = ApiResponse.<ListWalletsResponse>error("Internal server error", "/api/wallets/customer/" + customerId);
+            var errorResponse =
+                ApiResponse.<ListWalletsResponse>error("Internal server error", "/api/wallets/customer/" + customerId);
             return ResponseEntity.internalServerError().body(errorResponse);
         }
     }
@@ -73,8 +75,8 @@ public class WalletController {
     @GetMapping("/{walletId}/customer/{customerId}")
     @PreAuthorize("@authorizationService.canAccessCustomerData(#customerId)")
     public ResponseEntity<ApiResponse<WalletResponse>> getWallet(
-            @PathVariable Long walletId,
-            @PathVariable Long customerId) {
+        @PathVariable Long walletId,
+        @PathVariable Long customerId) {
 
         log.info("Getting wallet: {} for customer: {}", walletId, customerId);
 
@@ -86,13 +88,17 @@ public class WalletController {
 
         } catch (IllegalArgumentException e) {
             log.warn("Get wallet failed: {}", e.getMessage());
-            var errorResponse = ApiResponse.<WalletResponse>error(e.getMessage(),
-                "/api/wallets/" + walletId + "/customer/" + customerId);
+            var errorResponse = ApiResponse.<WalletResponse>error(
+                e.getMessage(),
+                "/api/wallets/" + walletId + "/customer/" + customerId
+            );
             return ResponseEntity.badRequest().body(errorResponse);
         } catch (Exception e) {
             log.error("Unexpected error retrieving wallet", e);
-            var errorResponse = ApiResponse.<WalletResponse>error("Internal server error",
-                "/api/wallets/" + walletId + "/customer/" + customerId);
+            var errorResponse = ApiResponse.<WalletResponse>error(
+                "Internal server error",
+                "/api/wallets/" + walletId + "/customer/" + customerId
+            );
             return ResponseEntity.internalServerError().body(errorResponse);
         }
     }
@@ -100,10 +106,10 @@ public class WalletController {
     @PutMapping("/{walletId}/customer/{customerId}/settings")
     @PreAuthorize("@authorizationService.canAccessCustomerData(#customerId)")
     public ResponseEntity<ApiResponse<WalletResponse>> updateWalletSettings(
-            @PathVariable Long walletId,
-            @PathVariable Long customerId,
-            @RequestParam(required = false) Boolean activeForShopping,
-            @RequestParam(required = false) Boolean activeForWithdraw) {
+        @PathVariable Long walletId,
+        @PathVariable Long customerId,
+        @RequestParam(required = false) Boolean activeForShopping,
+        @RequestParam(required = false) Boolean activeForWithdraw) {
 
         log.info("Updating wallet settings for wallet: {} and customer: {}", walletId, customerId);
 
@@ -116,14 +122,19 @@ public class WalletController {
 
         } catch (IllegalArgumentException e) {
             log.warn("Wallet settings update failed: {}", e.getMessage());
-            var errorResponse = ApiResponse.<WalletResponse>error(e.getMessage(),
-                "/api/wallets/" + walletId + "/customer/" + customerId + "/settings");
+            var errorResponse = ApiResponse.<WalletResponse>error(
+                e.getMessage(),
+                "/api/wallets/" + walletId + "/customer/" + customerId + "/settings"
+            );
             return ResponseEntity.badRequest().body(errorResponse);
         } catch (Exception e) {
             log.error("Unexpected error updating wallet settings", e);
-            var errorResponse = ApiResponse.<WalletResponse>error("Internal server error",
-                "/api/wallets/" + walletId + "/customer/" + customerId + "/settings");
+            var errorResponse = ApiResponse.<WalletResponse>error(
+                "Internal server error",
+                "/api/wallets/" + walletId + "/customer/" + customerId + "/settings"
+            );
             return ResponseEntity.internalServerError().body(errorResponse);
         }
     }
+
 }

@@ -93,4 +93,5 @@ public class RateLimitInterceptor implements HandlerInterceptor {
             case CUSTOMER -> 100;
         };
     }
+
 }

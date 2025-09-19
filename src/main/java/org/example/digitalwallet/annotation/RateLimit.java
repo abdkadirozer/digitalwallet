@@ -8,7 +8,7 @@ import java.lang.annotation.Target;
 /**
  * Annotation to apply custom rate limits to specific endpoints
  */
-@Target({ElementType.METHOD, ElementType.TYPE})
+@Target({ ElementType.METHOD, ElementType.TYPE })
 @Retention(RetentionPolicy.RUNTIME)
 public @interface RateLimit {
 
@@ -22,4 +22,5 @@ public @interface RateLimit {
      * Whether this endpoint should be excluded from rate limiting
      */
     boolean disabled() default false;
+
 }

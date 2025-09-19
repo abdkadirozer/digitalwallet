@@ -16,14 +16,25 @@ import java.time.LocalDateTime;
 public class WalletResponse {
 
     private Long id;
+
     private Long customerId;
+
     private String customerName;
+
     private String walletName;
+
     private Currency currency;
+
     private Boolean activeForShopping;
+
     private Boolean activeForWithdraw;
+
     private BigDecimal balance;
+
     private BigDecimal usableBalance;
+
     private LocalDateTime createdAt;
+
     private LocalDateTime updatedAt;
+
 }

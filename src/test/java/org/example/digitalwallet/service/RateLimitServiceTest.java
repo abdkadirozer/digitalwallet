@@ -126,4 +126,5 @@ class RateLimitServiceTest {
         // Then
         assertEquals(70, remaining); // 100 - 30 = 70
     }
+
 }

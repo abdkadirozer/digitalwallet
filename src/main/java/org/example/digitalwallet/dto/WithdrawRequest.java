@@ -29,4 +29,5 @@ public class WithdrawRequest {
 
     @NotNull(message = "Destination type is required")
     private OppositePartyType destinationType;
+
 }

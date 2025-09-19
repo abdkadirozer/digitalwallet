@@ -12,8 +12,13 @@ import lombok.Builder;
 public class CustomerResponse {
 
     private Long id;
+
     private String name;
+
     private String surname;
+
     private String tckn;
+
     private Integer totalWallets;
+
 }

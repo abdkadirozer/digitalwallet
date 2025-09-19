@@ -138,12 +138,6 @@ This document outlines the implementation tasks for the Digital Wallet Challenge
 - Add different limits for authenticated/unauthenticated users
 - Rate limit error handling and headers
 
-### **TASK-29: Add distributed locking for concurrent transaction safety**
-- Implement Redis-based distributed locks
-- Protect critical sections in balance updates
-- Handle lock timeouts and failures
-- Transaction isolation improvements
-
 ### **TASK-30: Implement event-driven architecture with Spring Events for audit trail**
 - Add domain events for wallet/transaction operations
 - Implement audit log persistence

@@ -35,10 +35,10 @@ public class CustomerService {
         }
 
         var customer = Customer.builder()
-                .name(name.trim())
-                .surname(surname.trim())
-                .tckn(tckn)
-                .build();
+            .name(name.trim())
+            .surname(surname.trim())
+            .tckn(tckn)
+            .build();
 
         var savedCustomer = customerRepository.save(customer);
         log.info("Customer created successfully with ID: {}", savedCustomer.getId());
@@ -71,15 +71,15 @@ public class CustomerService {
         log.debug("Getting customer response for ID: {}", customerId);
 
         var customer = customerRepository.findById(customerId)
-                .orElseThrow(() -> new IllegalArgumentException("Customer not found with ID: " + customerId));
+            .orElseThrow(() -> new IllegalArgumentException("Customer not found with ID: " + customerId));
 
         return CustomerResponse.builder()
-                .id(customer.getId())
-                .name(customer.getName())
-                .surname(customer.getSurname())
-                .tckn(customer.getTckn())
-                .totalWallets(customer.getWallets() != null ? customer.getWallets().size() : 0)
-                .build();
+            .id(customer.getId())
+            .name(customer.getName())
+            .surname(customer.getSurname())
+            .tckn(customer.getTckn())
+            .totalWallets(customer.getWallets() != null ? customer.getWallets().size() : 0)
+            .build();
     }
 
     @CacheEvict(value = CacheConfig.CUSTOMER_CACHE, key = "#customerId")
@@ -87,7 +87,7 @@ public class CustomerService {
         log.info("Updating customer with ID: {} (evicting cache)", customerId);
 
         var customer = customerRepository.findById(customerId)
-                .orElseThrow(() -> new IllegalArgumentException("Customer not found with ID: " + customerId));
+            .orElseThrow(() -> new IllegalArgumentException("Customer not found with ID: " + customerId));
 
         if (name != null && !name.trim().isEmpty()) {
             customer.setName(name.trim());
@@ -153,4 +153,5 @@ public class CustomerService {
     public boolean existsByTckn(String tckn) {
         return customerRepository.existsByTckn(tckn);
     }
+
 }

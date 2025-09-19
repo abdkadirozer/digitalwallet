@@ -28,4 +28,5 @@ public class CreateWalletRequest {
 
     @NotNull(message = "Active for withdraw flag is required")
     private Boolean activeForWithdraw;
+
 }

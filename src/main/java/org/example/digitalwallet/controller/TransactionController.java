@@ -3,6 +3,7 @@ package org.example.digitalwallet.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.example.digitalwallet.annotation.Idempotent;
 import org.example.digitalwallet.dto.*;
 import org.example.digitalwallet.service.TransactionService;
 import org.springframework.http.HttpStatus;
@@ -22,6 +23,7 @@ public class TransactionController {
 
     @PostMapping("/deposit")
     @PreAuthorize("@authorizationService.canAccessWallet(#request.walletId)")
+    @Idempotent("deposit")
     public ResponseEntity<ApiResponse<TransactionResponse>> deposit(@Valid @RequestBody DepositRequest request) {
         log.info("Processing deposit request for wallet: {}", request.getWalletId());
 
@@ -44,6 +46,7 @@ public class TransactionController {
 
     @PostMapping("/withdraw")
     @PreAuthorize("@authorizationService.canAccessWallet(#request.walletId) and @authorizationService.canAccessCustomerData(#customerId)")
+    @Idempotent("withdraw")
     public ResponseEntity<ApiResponse<TransactionResponse>> withdraw(
             @Valid @RequestBody WithdrawRequest request,
             @RequestHeader("X-Customer-Id") Long customerId) {
@@ -98,6 +101,7 @@ public class TransactionController {
 
     @PutMapping("/{transactionId}/approve")
     @PreAuthorize("@authorizationService.isEmployee()")
+    @Idempotent("approve_transaction")
     public ResponseEntity<ApiResponse<TransactionResponse>> approveOrDenyTransaction(
             @PathVariable Long transactionId,
             @Valid @RequestBody ApproveTransactionRequest request) {

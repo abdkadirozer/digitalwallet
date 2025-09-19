@@ -22,9 +22,13 @@ import org.springframework.stereotype.Component;
 public class DataInitializer implements ApplicationRunner {
 
     private final CustomerService customerService;
+
     private final WalletService walletService;
+
     private final UserRepository userRepository;
+
     private final CustomerRepository customerRepository;
+
     private final PasswordEncoder passwordEncoder;
 
     @Override
@@ -38,42 +42,42 @@ public class DataInitializer implements ApplicationRunner {
     private void initializeTestData() {
         // Create Employee User
         var employee = User.builder()
-                .username("employee")
-                .password(passwordEncoder.encode("password"))
-                .role(Role.EMPLOYEE)
-                .build();
+            .username("employee")
+            .password(passwordEncoder.encode("password"))
+            .role(Role.EMPLOYEE)
+            .build();
         userRepository.save(employee);
 
         // Create Customer User 1
         var customerUser1 = User.builder()
-                .username("customer1")
-                .password(passwordEncoder.encode("password"))
-                .role(Role.CUSTOMER)
-                .build();
+            .username("customer1")
+            .password(passwordEncoder.encode("password"))
+            .role(Role.CUSTOMER)
+            .build();
 
         var customer1 = Customer.builder()
-                .name("John")
-                .surname("Doe")
-                .tckn("12345678901")
-                .user(customerUser1)
-                .build();
+            .name("John")
+            .surname("Doe")
+            .tckn("12345678901")
+            .user(customerUser1)
+            .build();
 
         customerUser1.setCustomer(customer1);
         userRepository.save(customerUser1);
 
         // Create Customer User 2
         var customerUser2 = User.builder()
-                .username("customer2")
-                .password(passwordEncoder.encode("password"))
-                .role(Role.CUSTOMER)
-                .build();
+            .username("customer2")
+            .password(passwordEncoder.encode("password"))
+            .role(Role.CUSTOMER)
+            .build();
 
         var customer2 = Customer.builder()
-                .name("Jane")
-                .surname("Smith")
-                .tckn("12345678902")
-                .user(customerUser2)
-                .build();
+            .name("Jane")
+            .surname("Smith")
+            .tckn("12345678902")
+            .user(customerUser2)
+            .build();
 
         customerUser2.setCustomer(customer2);
         userRepository.save(customerUser2);
@@ -83,4 +87,5 @@ public class DataInitializer implements ApplicationRunner {
         log.info("- Customer1: username='customer1', password='password' (John Doe)");
         log.info("- Customer2: username='customer2', password='password' (Jane Smith)");
     }
+
 }

@@ -29,4 +29,5 @@ public class DepositRequest {
 
     @NotNull(message = "Source type is required")
     private OppositePartyType sourceType;
+
 }

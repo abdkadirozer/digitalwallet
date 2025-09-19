@@ -20,19 +20,20 @@ public interface WalletRepository extends JpaRepository<Wallet, Long> {
 
     @Query("SELECT w FROM Wallet w WHERE w.customer.id = :customerId AND w.balance >= :minBalance")
     List<Wallet> findByCustomerIdAndBalanceGreaterThanEqual(@Param("customerId") Long customerId,
-                                                           @Param("minBalance") BigDecimal minBalance);
+        @Param("minBalance") BigDecimal minBalance);
 
     @Query("SELECT w FROM Wallet w WHERE w.customer.id = :customerId AND w.usableBalance >= :minUsableBalance")
     List<Wallet> findByCustomerIdAndUsableBalanceGreaterThanEqual(@Param("customerId") Long customerId,
-                                                                 @Param("minUsableBalance") BigDecimal minUsableBalance);
+        @Param("minUsableBalance") BigDecimal minUsableBalance);
 
     @Query("SELECT w FROM Wallet w WHERE w.customer.id = :customerId AND w.currency = :currency AND w.activeForShopping = true")
     List<Wallet> findActiveShoppingWalletsByCustomerAndCurrency(@Param("customerId") Long customerId,
-                                                               @Param("currency") Currency currency);
+        @Param("currency") Currency currency);
 
     @Query("SELECT w FROM Wallet w WHERE w.customer.id = :customerId AND w.currency = :currency AND w.activeForWithdraw = true")
     List<Wallet> findActiveWithdrawWalletsByCustomerAndCurrency(@Param("customerId") Long customerId,
-                                                               @Param("currency") Currency currency);
+        @Param("currency") Currency currency);
 
     Optional<Wallet> findByIdAndCustomerId(Long walletId, Long customerId);
+
 }

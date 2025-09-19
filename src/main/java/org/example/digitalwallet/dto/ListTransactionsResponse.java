@@ -14,10 +14,17 @@ import java.util.List;
 public class ListTransactionsResponse {
 
     private Long walletId;
+
     private String walletName;
+
     private List<TransactionResponse> transactions;
+
     private Integer totalTransactions;
+
     private Integer page;
+
     private Integer size;
+
     private Boolean hasNext;
+
 }

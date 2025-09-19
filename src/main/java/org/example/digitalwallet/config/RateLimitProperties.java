@@ -10,22 +10,32 @@ import org.springframework.stereotype.Component;
 public class RateLimitProperties {
 
     private boolean enabled = true;
+
     private Customer customer = new Customer();
+
     private Employee employee = new Employee();
+
     private Anonymous anonymous = new Anonymous();
 
     @Data
     public static class Customer {
+
         private int requestsPerMinute = 100;
+
     }
 
     @Data
     public static class Employee {
+
         private int requestsPerMinute = 500;
+
     }
 
     @Data
     public static class Anonymous {
+
         private int requestsPerMinute = 20;
+
     }
+
 }

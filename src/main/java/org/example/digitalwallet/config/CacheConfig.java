@@ -22,8 +22,11 @@ import java.util.Map;
 public class CacheConfig {
 
     public static final String WALLET_CACHE = "wallets";
+
     public static final String CUSTOMER_CACHE = "customers";
+
     public static final String TRANSACTION_CACHE = "transactions";
+
     public static final String WALLET_BALANCE_CACHE = "wallet-balances";
 
     @Bean
@@ -31,12 +34,12 @@ public class CacheConfig {
         log.info("Configuring Redis cache manager with custom TTL settings");
 
         RedisCacheConfiguration defaultConfig = RedisCacheConfiguration.defaultCacheConfig()
-                .entryTtl(Duration.ofMinutes(10))
-                .disableCachingNullValues()
-                .serializeKeysWith(RedisSerializationContext.SerializationPair
-                        .fromSerializer(new StringRedisSerializer()))
-                .serializeValuesWith(RedisSerializationContext.SerializationPair
-                        .fromSerializer(new GenericJackson2JsonRedisSerializer()));
+            .entryTtl(Duration.ofMinutes(10))
+            .disableCachingNullValues()
+            .serializeKeysWith(RedisSerializationContext.SerializationPair
+                .fromSerializer(new StringRedisSerializer()))
+            .serializeValuesWith(RedisSerializationContext.SerializationPair
+                .fromSerializer(new GenericJackson2JsonRedisSerializer()));
 
         Map<String, RedisCacheConfiguration> cacheConfigurations = new HashMap<>();
 
@@ -53,8 +56,9 @@ public class CacheConfig {
         cacheConfigurations.put(WALLET_BALANCE_CACHE, defaultConfig.entryTtl(Duration.ofMinutes(1)));
 
         return RedisCacheManager.builder(connectionFactory)
-                .cacheDefaults(defaultConfig)
-                .withInitialCacheConfigurations(cacheConfigurations)
-                .build();
+            .cacheDefaults(defaultConfig)
+            .withInitialCacheConfigurations(cacheConfigurations)
+            .build();
     }
+
 }

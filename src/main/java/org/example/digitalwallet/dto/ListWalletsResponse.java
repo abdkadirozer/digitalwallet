@@ -14,7 +14,11 @@ import java.util.List;
 public class ListWalletsResponse {
 
     private Long customerId;
+
     private String customerName;
+
     private List<WalletResponse> wallets;
+
     private Integer totalWallets;
+
 }

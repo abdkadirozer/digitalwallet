@@ -7,10 +7,14 @@ import org.example.digitalwallet.dto.*;
 import org.example.digitalwallet.entity.Transaction;
 import org.example.digitalwallet.enums.TransactionStatus;
 import org.example.digitalwallet.enums.TransactionType;
+import org.example.digitalwallet.event.TransactionApprovedEvent;
+import org.example.digitalwallet.event.TransactionCreatedEvent;
 import org.example.digitalwallet.repository.TransactionRepository;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +29,7 @@ public class TransactionService {
 
     private final TransactionRepository transactionRepository;
     private final WalletService walletService;
+    private final ApplicationEventPublisher eventPublisher;
 
     private static final BigDecimal APPROVAL_THRESHOLD = new BigDecimal("1000");
 
@@ -52,6 +57,20 @@ public class TransactionService {
 
         // Update wallet balances based on status
         updateWalletBalancesForDeposit(wallet.getId(), request.getAmount(), status);
+
+        // Publish transaction created event
+        var username = getCurrentUsername();
+        eventPublisher.publishEvent(new TransactionCreatedEvent(
+                this,
+                wallet.getId(),
+                wallet.getCustomer().getId(),
+                username,
+                savedTransaction.getId(),
+                savedTransaction.getAmount(),
+                savedTransaction.getType(),
+                savedTransaction.getStatus(),
+                savedTransaction.getOppositeParty()
+        ));
 
         log.info("Deposit transaction created with ID: {} and status: {}", savedTransaction.getId(), status);
         return mapToTransactionResponse(savedTransaction);
@@ -81,6 +100,20 @@ public class TransactionService {
 
         // Update wallet balances based on status
         updateWalletBalancesForWithdraw(wallet.getId(), request.getAmount(), status);
+
+        // Publish transaction created event
+        var username = getCurrentUsername();
+        eventPublisher.publishEvent(new TransactionCreatedEvent(
+                this,
+                wallet.getId(),
+                wallet.getCustomer().getId(),
+                username,
+                savedTransaction.getId(),
+                savedTransaction.getAmount(),
+                savedTransaction.getType(),
+                savedTransaction.getStatus(),
+                savedTransaction.getOppositeParty()
+        ));
 
         log.info("Withdraw transaction created with ID: {} and status: {}", savedTransaction.getId(), status);
         return mapToTransactionResponse(savedTransaction);
@@ -126,11 +159,36 @@ public class TransactionService {
         validateApprovalStatus(request.getStatus());
 
         var previousStatus = transaction.getStatus();
+        var wallet = transaction.getWallet();
+        var oldBalance = wallet.getBalance();
+        var oldUsableBalance = wallet.getUsableBalance();
+
         transaction.setStatus(request.getStatus());
         var updatedTransaction = transactionRepository.save(transaction);
 
         // Apply balance changes based on approval decision
         applyBalanceChangesAfterApproval(transaction, previousStatus, request.getStatus());
+
+        // Get updated balance after changes
+        var updatedWallet = walletService.findById(wallet.getId()).orElse(wallet);
+
+        // Publish transaction approved event
+        var username = getCurrentUsername();
+        eventPublisher.publishEvent(new TransactionApprovedEvent(
+                this,
+                wallet.getId(),
+                wallet.getCustomer().getId(),
+                username,
+                transaction.getId(),
+                transaction.getAmount(),
+                transaction.getType(),
+                previousStatus,
+                request.getStatus(),
+                oldBalance,
+                updatedWallet.getBalance(),
+                oldUsableBalance,
+                updatedWallet.getUsableBalance()
+        ));
 
         log.info("Transaction {} status changed from {} to {}",
                 transaction.getId(), previousStatus, request.getStatus());
@@ -170,10 +228,10 @@ public class TransactionService {
     private void updateWalletBalancesForDeposit(Long walletId, BigDecimal amount, TransactionStatus status) {
         if (status == TransactionStatus.APPROVED) {
             // Approved deposits update both balance and usable balance
-            walletService.updateBalance(walletId, amount, amount);
+            walletService.updateBalance(walletId, amount, amount, TransactionType.DEPOSIT, "Deposit approved");
         } else {
             // Pending deposits only update balance
-            walletService.updateBalance(walletId, amount, null);
+            walletService.updateBalance(walletId, amount, null, TransactionType.DEPOSIT, "Deposit pending");
         }
     }
 
@@ -182,10 +240,10 @@ public class TransactionService {
 
         if (status == TransactionStatus.APPROVED) {
             // Approved withdraws update both balance and usable balance
-            walletService.updateBalance(walletId, negativeAmount, negativeAmount);
+            walletService.updateBalance(walletId, negativeAmount, negativeAmount, TransactionType.WITHDRAW, "Withdraw approved");
         } else {
             // Pending withdraws only update usable balance
-            walletService.updateBalance(walletId, null, negativeAmount);
+            walletService.updateBalance(walletId, null, negativeAmount, TransactionType.WITHDRAW, "Withdraw pending");
         }
     }
 
@@ -200,18 +258,18 @@ public class TransactionService {
         if (transaction.getType() == TransactionType.DEPOSIT) {
             if (newStatus == TransactionStatus.APPROVED) {
                 // Add to usable balance (balance was already updated when pending)
-                walletService.updateBalance(walletId, null, amount);
+                walletService.updateBalance(walletId, null, amount, TransactionType.DEPOSIT, "Deposit transaction approved");
             } else if (newStatus == TransactionStatus.DENIED) {
                 // Remove from balance (was added when pending)
-                walletService.updateBalance(walletId, amount.negate(), null);
+                walletService.updateBalance(walletId, amount.negate(), null, TransactionType.DEPOSIT, "Deposit transaction denied");
             }
         } else if (transaction.getType() == TransactionType.WITHDRAW) {
             if (newStatus == TransactionStatus.APPROVED) {
                 // Remove from balance (usable balance was already updated when pending)
-                walletService.updateBalance(walletId, amount.negate(), null);
+                walletService.updateBalance(walletId, amount.negate(), null, TransactionType.WITHDRAW, "Withdraw transaction approved");
             } else if (newStatus == TransactionStatus.DENIED) {
                 // Add back to usable balance (was removed when pending)
-                walletService.updateBalance(walletId, null, amount);
+                walletService.updateBalance(walletId, null, amount, TransactionType.WITHDRAW, "Withdraw transaction denied");
             }
         }
     }
@@ -243,6 +301,14 @@ public class TransactionService {
     private void validateApprovalStatus(TransactionStatus status) {
         if (status != TransactionStatus.APPROVED && status != TransactionStatus.DENIED) {
             throw new IllegalArgumentException("Status must be either APPROVED or DENIED");
+        }
+    }
+
+    private String getCurrentUsername() {
+        try {
+            return SecurityContextHolder.getContext().getAuthentication().getName();
+        } catch (Exception e) {
+            return "system";
         }
     }
 

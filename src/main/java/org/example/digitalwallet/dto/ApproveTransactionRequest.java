@@ -18,4 +18,5 @@ public class ApproveTransactionRequest {
 
     @NotNull(message = "Status is required")
     private TransactionStatus status;
+
 }

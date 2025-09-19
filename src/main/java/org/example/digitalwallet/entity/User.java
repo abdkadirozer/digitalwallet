@@ -40,10 +40,13 @@ public class User implements UserDetails {
 
     @Builder.Default
     private boolean enabled = true;
+
     @Builder.Default
     private boolean accountNonExpired = true;
+
     @Builder.Default
     private boolean accountNonLocked = true;
+
     @Builder.Default
     private boolean credentialsNonExpired = true;
 
@@ -71,4 +74,5 @@ public class User implements UserDetails {
     public boolean isEnabled() {
         return enabled;
     }
+
 }
