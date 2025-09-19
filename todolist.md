@@ -132,12 +132,6 @@ This document outlines the implementation tasks for the Digital Wallet Challenge
 - Implement token generation and validation
 - Add method-level security annotations
 
-### **TASK-23: Add database indexing strategy for better query performance**
-- Create indexes on frequently queried columns (customer_id, wallet_id, status)
-- Add composite indexes for complex queries
-- Optimize transaction history queries
-- Performance benchmarking
-
 ### **TASK-24: Add API rate limiting with Redis and Spring Boot Starter**
 - Implement rate limiting per customer/endpoint
 - Use Redis for distributed rate limit storage

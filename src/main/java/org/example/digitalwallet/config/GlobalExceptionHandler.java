@@ -2,6 +2,8 @@ package org.example.digitalwallet.config;
 
 import lombok.extern.slf4j.Slf4j;
 import org.example.digitalwallet.dto.ErrorResponse;
+import org.example.digitalwallet.exception.RateLimitExceededException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -69,6 +71,27 @@ public class GlobalExceptionHandler {
         );
 
         return ResponseEntity.badRequest().body(errorResponse);
+    }
+
+    @ExceptionHandler(RateLimitExceededException.class)
+    public ResponseEntity<ErrorResponse> handleRateLimit(
+            RateLimitExceededException ex, WebRequest request) {
+
+        log.warn("Rate limit exceeded: {}", ex.getMessage());
+
+        var headers = new HttpHeaders();
+        headers.add("Retry-After", String.valueOf(ex.getResetTime()));
+
+        var errorResponse = ErrorResponse.of(
+            "Too Many Requests",
+            ex.getMessage(),
+            HttpStatus.TOO_MANY_REQUESTS.value(),
+            request.getDescription(false).replace("uri=", "")
+        );
+
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+            .headers(headers)
+            .body(errorResponse);
     }
 
     @ExceptionHandler(RuntimeException.class)
