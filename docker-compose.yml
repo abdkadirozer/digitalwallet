@@ -1,0 +1,76 @@
+services:
+  # Redis service for caching
+  redis:
+    image: redis:7.2-alpine
+    container_name: digitalwallet-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - digitalwallet-network
+    restart: unless-stopped
+
+  # Digital Wallet Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: digitalwallet-app
+    ports:
+      - "8080:8080"
+    environment:
+      # Database Configuration (H2 in-memory)
+      SPRING_DATASOURCE_URL: jdbc:h2:mem:testdb
+      SPRING_DATASOURCE_USERNAME: sa
+      SPRING_DATASOURCE_PASSWORD: ""
+
+      # Redis Configuration
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      APP_REDIS_ENABLED: true
+
+      # Cache Configuration
+      SPRING_CACHE_TYPE: redis
+
+      # JPA Configuration
+      SPRING_JPA_HIBERNATE_DDL_AUTO: create-drop
+      SPRING_JPA_SHOW_SQL: true
+
+      # H2 Console
+      SPRING_H2_CONSOLE_ENABLED: true
+
+      # Logging
+      LOGGING_LEVEL_ROOT: INFO
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY: DEBUG
+      LOGGING_LEVEL_ORG_HIBERNATE_SQL: DEBUG
+
+      # Rate Limiting
+      APP_RATE_LIMIT_ENABLED: true
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      - digitalwallet-network
+    restart: unless-stopped
+
+networks:
+  digitalwallet-network:
+    driver: bridge
+
+volumes:
+  redis_data:
+    driver: local
