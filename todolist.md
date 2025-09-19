@@ -118,6 +118,68 @@ This document outlines the implementation tasks for the Digital Wallet Challenge
 - Database setup guide
 - Testing instructions
 
+## Production Enhancement Tasks
+
+### **TASK-21: Add Redis caching for wallet balance lookups and customer data**
+- Implement Redis configuration
+- Add @Cacheable annotations to frequently accessed data
+- Cache wallet balances, customer lookups, transaction queries
+- Configure cache eviction strategies
+
+### **TASK-22: Implement OAuth2 JWT authentication with role-based authorization**
+- Replace basic security with JWT authentication
+- Add Customer/Employee roles with proper access control
+- Implement token generation and validation
+- Add method-level security annotations
+
+### **TASK-23: Add database indexing strategy for better query performance**
+- Create indexes on frequently queried columns (customer_id, wallet_id, status)
+- Add composite indexes for complex queries
+- Optimize transaction history queries
+- Performance benchmarking
+
+### **TASK-24: Add API rate limiting with Redis and Spring Boot Starter**
+- Implement rate limiting per customer/endpoint
+- Use Redis for distributed rate limit storage
+- Add different limits for authenticated/unauthenticated users
+- Rate limit error handling and headers
+
+### **TASK-25: Implement async transaction processing with Spring @Async**
+- Make large transaction processing asynchronous
+- Add transaction status polling endpoints
+- Implement notification system for completed transactions
+- Configure async thread pool
+
+### **TASK-29: Add distributed locking for concurrent transaction safety**
+- Implement Redis-based distributed locks
+- Protect critical sections in balance updates
+- Handle lock timeouts and failures
+- Transaction isolation improvements
+
+### **TASK-30: Implement event-driven architecture with Spring Events for audit trail**
+- Add domain events for wallet/transaction operations
+- Implement audit log persistence
+- Track all balance changes and approvals
+- Event sourcing foundation
+
+### **TASK-31: Add API documentation with OpenAPI 3/Swagger**
+- Generate comprehensive API documentation
+- Add request/response examples
+- Document authentication requirements
+- Interactive API testing interface
+
+### **TASK-32: Implement transaction idempotency with Redis-based deduplication**
+- Add idempotency keys for financial operations
+- Prevent duplicate transaction processing
+- Store operation results for replay
+- Handle retry scenarios safely
+
+### **TASK-34: Implement audit logging with separate audit database/table**
+- Track all financial operations with immutable logs
+- Separate audit storage from operational data
+- Compliance reporting capabilities
+- Audit trail integrity verification
+
 ## Implementation Notes
 
 ### Key Business Rules

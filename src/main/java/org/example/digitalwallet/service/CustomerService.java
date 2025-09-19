@@ -2,9 +2,12 @@ package org.example.digitalwallet.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.example.digitalwallet.config.CacheConfig;
 import org.example.digitalwallet.dto.CustomerResponse;
 import org.example.digitalwallet.entity.Customer;
 import org.example.digitalwallet.repository.CustomerRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,14 +47,16 @@ public class CustomerService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value = CacheConfig.CUSTOMER_CACHE, key = "#customerId", unless = "#result.isEmpty()")
     public Optional<Customer> findById(Long customerId) {
-        log.debug("Finding customer by ID: {}", customerId);
+        log.debug("Finding customer by ID: {} (cache miss)", customerId);
         return customerRepository.findById(customerId);
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value = CacheConfig.CUSTOMER_CACHE, key = "'tckn:' + #tckn", unless = "#result.isEmpty()")
     public Optional<Customer> findByTckn(String tckn) {
-        log.debug("Finding customer by TCKN: {}", tckn);
+        log.debug("Finding customer by TCKN: {} (cache miss)", tckn);
         return customerRepository.findByTckn(tckn);
     }
 
@@ -77,8 +82,9 @@ public class CustomerService {
                 .build();
     }
 
+    @CacheEvict(value = CacheConfig.CUSTOMER_CACHE, key = "#customerId")
     public Customer updateCustomer(Long customerId, String name, String surname) {
-        log.info("Updating customer with ID: {}", customerId);
+        log.info("Updating customer with ID: {} (evicting cache)", customerId);
 
         var customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new IllegalArgumentException("Customer not found with ID: " + customerId));

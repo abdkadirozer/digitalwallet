@@ -2,6 +2,7 @@ package org.example.digitalwallet.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.example.digitalwallet.config.CacheConfig;
 import org.example.digitalwallet.dto.CreateWalletRequest;
 import org.example.digitalwallet.dto.ListWalletsResponse;
 import org.example.digitalwallet.dto.WalletResponse;
@@ -9,6 +10,8 @@ import org.example.digitalwallet.entity.Customer;
 import org.example.digitalwallet.entity.Wallet;
 import org.example.digitalwallet.enums.Currency;
 import org.example.digitalwallet.repository.WalletRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -50,14 +53,16 @@ public class WalletService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value = CacheConfig.WALLET_CACHE, key = "#walletId", unless = "#result.isEmpty()")
     public Optional<Wallet> findById(Long walletId) {
-        log.debug("Finding wallet by ID: {}", walletId);
+        log.debug("Finding wallet by ID: {} (cache miss)", walletId);
         return walletRepository.findById(walletId);
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value = CacheConfig.WALLET_CACHE, key = "'wallet:' + #walletId + ':customer:' + #customerId", unless = "#result.isEmpty()")
     public Optional<Wallet> findByIdAndCustomerId(Long walletId, Long customerId) {
-        log.debug("Finding wallet by ID: {} for customer: {}", walletId, customerId);
+        log.debug("Finding wallet by ID: {} for customer: {} (cache miss)", walletId, customerId);
         return walletRepository.findByIdAndCustomerId(walletId, customerId);
     }
 
@@ -111,8 +116,9 @@ public class WalletService {
         return mapToWalletResponse(wallet);
     }
 
+    @CacheEvict(value = {CacheConfig.WALLET_CACHE, CacheConfig.WALLET_BALANCE_CACHE}, key = "#walletId")
     public void updateBalance(Long walletId, BigDecimal balanceChange, BigDecimal usableBalanceChange) {
-        log.info("Updating balance for wallet ID: {} - balance change: {}, usable balance change: {}",
+        log.info("Updating balance for wallet ID: {} - balance change: {}, usable balance change: {} (evicting cache)",
                 walletId, balanceChange, usableBalanceChange);
 
         var wallet = walletRepository.findById(walletId)
@@ -134,8 +140,9 @@ public class WalletService {
         log.info("Wallet balance updated successfully for ID: {}", walletId);
     }
 
+    @CacheEvict(value = CacheConfig.WALLET_CACHE, allEntries = true)
     public Wallet updateWalletSettings(Long walletId, Long customerId, Boolean activeForShopping, Boolean activeForWithdraw) {
-        log.info("Updating wallet settings for ID: {} and customer: {}", walletId, customerId);
+        log.info("Updating wallet settings for ID: {} and customer: {} (evicting all wallet cache)", walletId, customerId);
 
         var wallet = walletRepository.findByIdAndCustomerId(walletId, customerId)
                 .orElseThrow(() -> new IllegalArgumentException("Wallet not found with ID: " + walletId + " for customer: " + customerId));
@@ -154,7 +161,9 @@ public class WalletService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value = CacheConfig.WALLET_BALANCE_CACHE, key = "'canWithdraw:' + #walletId + ':' + #amount")
     public boolean canWithdraw(Long walletId, BigDecimal amount) {
+        log.debug("Checking withdrawal eligibility for wallet: {} with amount: {} (cache miss)", walletId, amount);
         var wallet = walletRepository.findById(walletId)
                 .orElseThrow(() -> new IllegalArgumentException("Wallet not found with ID: " + walletId));
 

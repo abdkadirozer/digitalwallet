@@ -2,11 +2,14 @@ package org.example.digitalwallet.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.example.digitalwallet.config.CacheConfig;
 import org.example.digitalwallet.dto.*;
 import org.example.digitalwallet.entity.Transaction;
 import org.example.digitalwallet.enums.TransactionStatus;
 import org.example.digitalwallet.enums.TransactionType;
 import org.example.digitalwallet.repository.TransactionRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -108,8 +111,9 @@ public class TransactionService {
                 .build();
     }
 
+    @CacheEvict(value = {CacheConfig.TRANSACTION_CACHE, CacheConfig.WALLET_BALANCE_CACHE}, allEntries = true)
     public TransactionResponse approveOrDenyTransaction(ApproveTransactionRequest request) {
-        log.info("Processing approval request for transaction ID: {} with status: {}",
+        log.info("Processing approval request for transaction ID: {} with status: {} (evicting caches)",
                 request.getTransactionId(), request.getStatus());
 
         var transaction = transactionRepository.findById(request.getTransactionId())
@@ -135,8 +139,9 @@ public class TransactionService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value = CacheConfig.TRANSACTION_CACHE, key = "'pending'")
     public List<TransactionResponse> getPendingTransactions() {
-        log.debug("Getting all pending transactions");
+        log.debug("Getting all pending transactions (cache miss)");
 
         var pendingTransactions = transactionRepository.findByStatus(TransactionStatus.PENDING);
 
@@ -146,8 +151,9 @@ public class TransactionService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value = CacheConfig.TRANSACTION_CACHE, key = "#transactionId")
     public TransactionResponse getTransaction(Long transactionId) {
-        log.debug("Getting transaction by ID: {}", transactionId);
+        log.debug("Getting transaction by ID: {} (cache miss)", transactionId);
 
         var transaction = transactionRepository.findById(transactionId)
                 .orElseThrow(() -> new IllegalArgumentException("Transaction not found with ID: " + transactionId));
